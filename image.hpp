@@ -5,10 +5,10 @@ using namespace std;
 
 template <typename PixelType>
 class Image {
-    private:
-        vector<PixelType> pixels;
-        int width{0};
-        int height{0};
+private:
+    vector<PixelType> pixels;
+    int width{0};
+    int height{0};
     
 };
 
