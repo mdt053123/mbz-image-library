@@ -4,7 +4,7 @@
 using namespace std;
 
 template <typename PixelType>
-class Image {
+class image {
 private:
     vector<PixelType> pixels;
     int width{0};
