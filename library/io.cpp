@@ -2,7 +2,28 @@
 #include <format>
 
 #define STB_IMAGE_IMPLEMENTATION
+#define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image.h"
+#include "stb_image_write.h"
+
+std::vector<rgb_pixel> rgb_encoder(stbi_uc* ptr, std::size_t pixel_count){
+    std::vector<rgb_pixel> pixels;
+    for (std::size_t i = 0; i < pixel_count; ++i){
+        rgb_pixel temp{ptr[i*3], ptr[i*3+1], ptr[i*3+2]};
+        pixels.push_back(temp);
+    }
+    return pixels;
+}
+
+std::vector<gray_pixel> gray_encoder(stbi_uc* ptr, std::size_t pixel_count){
+    std::vector<gray_pixel> pixels;
+    for (std::size_t i = 0; i < pixel_count; ++i){
+        gray_pixel temp{ptr[i]};
+        pixels.push_back(temp);
+    }
+    return pixels;
+}
+
 
 image<rgb_pixel> load_rgb_image(std::string_view filename){
     int image_width;
@@ -14,12 +35,8 @@ image<rgb_pixel> load_rgb_image(std::string_view filename){
         std::string error_output = std::format("The image input library has determined the following error with your attempted image load: \n{}", stbi_failure_reason());
         throw std::invalid_argument(error_output);
     }
-    std::vector<rgb_pixel> pixels;
     std::size_t pixel_count = static_cast<std::size_t>(image_width) * static_cast<std::size_t>(image_height);
-    for (std::size_t i = 0; i < pixel_count; ++i){
-        rgb_pixel temp{load_pointer[i*3], load_pointer[i*3+1], load_pointer[i*3+2]};
-        pixels.push_back(temp);
-    }
+    std::vector<rgb_pixel> pixels = rgb_encoder(load_pointer, pixel_count);
     stbi_image_free(load_pointer);
 
     return image(image_width, image_height, pixels);
@@ -35,14 +52,74 @@ image<gray_pixel> load_gray_image(std::string_view filename){
         std::string error_output = std::format("The image input library has determined the following error with your attempted image load: \n{}", stbi_failure_reason());
         throw std::invalid_argument(error_output);
     }
-    std::vector<gray_pixel> pixels;
     std::size_t pixel_count = static_cast<std::size_t>(image_width) * static_cast<std::size_t>(image_height);
-    for (std::size_t i = 0; i < pixel_count; ++i){
-        gray_pixel temp{load_pointer[i]};
-        pixels.push_back(temp);
-    }
+    std::vector<gray_pixel> pixels = gray_encoder(load_pointer, pixel_count);
     stbi_image_free(load_pointer);
 
     return image(image_width, image_height, pixels);
     
+}
+
+
+
+void write_rgb_image(image<rgb_pixel>& img, std::string_view filename, supported_file_type file_type, int jpeg_quality){
+    int result = 0;
+    switch(file_type) {
+        case supported_file_type::png:
+            result = stbi_write_png(std::string(filename).c_str(), img.width(), img.height(), 3, img.data() , 0);
+            if(result==0){
+                throw std::runtime_error("Sorry, an error has occured while trying to output the image to a PNG file..");
+            }
+            break;
+        case supported_file_type::jpg:
+            result = stbi_write_jpg(std::string(filename).c_str(),img.width(),img.height(),3,img.data(), jpeg_quality);
+            if(result==0){
+                throw std::runtime_error("Sorry, an error has occured while trying to output the image to a JPG file.");
+            }
+            break;
+        case supported_file_type::bmp:
+            result = stbi_write_bmp(std::string(filename).c_str(),img.width(),img.height(),3,img.data() );
+            if(result==0){
+                throw std::runtime_error("Sorry, an error has occured while trying to output the image to a BMP file.");
+            }
+            break;
+        case supported_file_type::tga:
+            result = stbi_write_tga(std::string(filename).c_str(),img.width(),img.height(),3,img.data() );
+            if(result==0){
+                throw std::runtime_error("Sorry, an error has occured while trying to output the image to a TGA file.");
+            }
+            break;
+    }
+
+}
+
+void write_gray_image(image<gray_pixel>& img, std::string_view filename, supported_file_type file_type, int jpeg_quality){
+    int result = 0;
+    switch(file_type) {
+        case supported_file_type::png:
+            result = stbi_write_png(std::string(filename).c_str(), img.width(), img.height(), 1,img.data() , 0);
+            if(result==0){
+                throw std::runtime_error("Sorry, an error has occured while trying to output the image to a PNG file..");
+            }
+            break;
+        case supported_file_type::jpg:
+            result = stbi_write_jpg(std::string(filename).c_str(),img.width(),img.height(),1,img.data() , jpeg_quality);
+            if(result==0){
+                throw std::runtime_error("Sorry, an error has occured while trying to output the image to a JPG file.");
+            }
+            break;
+        case supported_file_type::bmp:
+            result = stbi_write_bmp(std::string(filename).c_str(),img.width(),img.height(),1,img.data() );
+            if(result==0){
+                throw std::runtime_error("Sorry, an error has occured while trying to output the image to a BMP file.");
+            }
+            break;
+        case supported_file_type::tga:
+            result = stbi_write_tga(std::string(filename).c_str(),img.width(),img.height(),1,img.data() );
+            if(result==0){
+                throw std::runtime_error("Sorry, an error has occured while trying to output the image to a TGA file.");
+            }
+            break;
+    }
+
 }
