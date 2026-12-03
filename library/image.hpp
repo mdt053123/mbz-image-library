@@ -1,6 +1,5 @@
 #pragma once
 #include <vector>
-#include "pixel.hpp"
 
 using namespace std;
 
@@ -23,16 +22,30 @@ public:
         pixels_ = std::move(pixel_data);
     }
 
-    int get_width(){
+    int width() const {
         return width_;
     }
-    int get_height(){
+
+    int height() const {
         return height_;
     }
+
+    int stride() const {
+        return width_;
+    }
+
+    PixelType* data() {
+        return pixels_.data();
+    }
+
+    const PixelType* data() const {
+        return pixels_.data();
+    }
+
+
 private:
     vector<PixelType> pixels_;
-    int width_{0};
-    int height_{0};
-    
+    int width_ {0};
+    int height_ {0};
 };
 
