@@ -4,7 +4,7 @@
 template <typename PixelType>
 class image_view {
 public:
-    image_view = default();
+    image_view() = default;
 
     image_view(int width, int height, int stride, const PixelType* data) {
         if (width < 0 || height < 0 || (width == 0) != (height == 0) || stride < width) {
