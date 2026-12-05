@@ -1,49 +1,51 @@
 #pragma once
 #include <stdexcept>
 
-template <typename PixelType>
-class image_view {
-public:
-    image_view() = default;
+namespace mbz {
+    template <typename PixelType>
+    class image_view {
+    public:
+        image_view() = default;
 
-    image_view(int width, int height, int stride, const PixelType* data) {
-        if (width < 0 || height < 0 || (width == 0) != (height == 0) || stride < width) {
-            throw std::invalid_argument("invalid image dimensions");
+        image_view(int width, int height, int stride, const PixelType* data) {
+            if (width < 0 || height < 0 || (width == 0) != (height == 0) || stride < width) {
+                throw std::invalid_argument("invalid image dimensions");
+            }
+
+            width_ = width;
+            height_ = height;
+            stride_ = stride;
+            data_ = data;
         }
 
-        width_ = width;
-        height_ = height;
-        stride_ = stride;
-        data_ = data;
-    }
-
-    int width() const {
-        return width_;
-    }
-
-    int height() const {
-        return height_;
-    }
-
-    int stride() const {
-        return stride_;
-    }
-
-    const PixelType* data() const {
-        return data_;
-    }
-
-    const PixelType& at(int x, int y) const {
-        if (x < 0 || y < 0 || x >= width_ || y >= height_) {
-            throw std::out_of_range("position is out of bounds");
+        int width() const {
+            return width_;
         }
 
-        return *(data_ + x + y * stride_);
-    }
+        int height() const {
+            return height_;
+        }
 
-private:
-    int width_ {0};
-    int height_ {0};
-    int stride_ {0};
-    const PixelType* data_ {nullptr};
-};
+        int stride() const {
+            return stride_;
+        }
+
+        const PixelType* data() const {
+            return data_;
+        }
+
+        const PixelType& at(int x, int y) const {
+            if (x < 0 || y < 0 || x >= width_ || y >= height_) {
+                throw std::out_of_range("position is out of bounds");
+            }
+
+            return *(data_ + x + y * stride_);
+        }
+
+    private:
+        int width_ {0};
+        int height_ {0};
+        int stride_ {0};
+        const PixelType* data_ {nullptr};
+    };
+}
