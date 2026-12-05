@@ -35,15 +35,15 @@ namespace mbz {
             height_ = iv.height();
         }
 
-        int width() const {
+        int width() const noexcept {
             return width_;
         }
 
-        int height() const {
+        int height() const noexcept {
             return height_;
         }
 
-        int stride() const {
+        int stride() const noexcept {
             return width_;
         }
 
