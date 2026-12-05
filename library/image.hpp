@@ -47,11 +47,11 @@ namespace mbz {
             return width_;
         }
 
-        PixelType* data() {
+        PixelType* data() noexcept {
             return pixels_.data();
         }
 
-        const PixelType* data() const {
+        const PixelType* data() const noexcept {
             return pixels_.data();
         }
 

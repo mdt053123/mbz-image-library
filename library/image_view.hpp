@@ -32,7 +32,7 @@ namespace mbz {
             return stride_;
         }
 
-        const PixelType* data() const {
+        const PixelType* data() const noexcept {
             return data_;
         }
 
