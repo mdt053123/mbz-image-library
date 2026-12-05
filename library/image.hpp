@@ -54,6 +54,22 @@ namespace mbz {
             return pixels_.data();
         }
 
+        PixelType& at(int x, int y) {
+            if (x < 0 || y < 0 || x >= width_ || y >= height_) {
+                throw std::out_of_range("position is out of bounds");
+            }
+
+            return pixels_[x + y * width_];
+        }
+
+        const PixelType& at(int x, int y) const {
+            if (x < 0 || y < 0 || x >= width_ || y >= height_) {
+                throw std::out_of_range("position is out of bounds");
+            }
+
+            return pixels_[x + y * width_];
+        }
+
         image_view<PixelType> view() const {
             return image_view(width_, height_, stride(), data());
         }
