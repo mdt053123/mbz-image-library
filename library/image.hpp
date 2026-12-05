@@ -54,6 +54,10 @@ namespace mbz {
             return pixels_.data();
         }
 
+        image_view<PixelType> view() const {
+            return image_view(width_, height_, stride(), data());
+        }
+
 
     private:
         std::vector<PixelType> pixels_;

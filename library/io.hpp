@@ -14,6 +14,6 @@ namespace mbz {
 
     image<rgb_pixel<std::uint8_t>> load_rgb_image(std::string_view filename);
     image<gray_pixel<std::uint8_t>> load_gray_image(std::string_view filename);
-    void write_rgb_image(image<rgb_pixel<std::uint8_t>>& img, std::string_view filename, supported_file_type file_type, int jpeg_quality = 0);
-    void write_gray_image(image<gray_pixel<std::uint8_t>>& img, std::string_view filename, supported_file_type file_type, int jpeg_quality = 0);
+    void write_rgb_image(image_view<rgb_pixel<std::uint8_t>> img, std::string_view filename, supported_file_type file_type, int jpeg_quality = 0);
+    void write_gray_image(image_view<gray_pixel<std::uint8_t>> img, std::string_view filename, supported_file_type file_type, int jpeg_quality = 0);
 }

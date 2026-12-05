@@ -63,11 +63,11 @@ namespace mbz {
 
 
 
-    void write_rgb_image(image<rgb_pixel<std::uint8_t>>& img, std::string_view filename, supported_file_type file_type, int jpeg_quality){
+    void write_rgb_image(image_view<rgb_pixel<std::uint8_t>> img, std::string_view filename, supported_file_type file_type, int jpeg_quality){
         int result = 0;
         switch(file_type) {
             case supported_file_type::png:
-                result = stbi_write_png(std::string(filename).c_str(), img.width(), img.height(), 3, img.data() , 0);
+                result = stbi_write_png(std::string(filename).c_str(), img.width(), img.height(), 3, img.data() , img.stride() * 3);
                 if(result==0){
                     throw std::runtime_error("Sorry, an error has occured while trying to output the image to a PNG file..");
                 }
@@ -94,11 +94,11 @@ namespace mbz {
 
     }
 
-    void write_gray_image(image<gray_pixel<std::uint8_t>>& img, std::string_view filename, supported_file_type file_type, int jpeg_quality){
+    void write_gray_image(image_view<gray_pixel<std::uint8_t>> img, std::string_view filename, supported_file_type file_type, int jpeg_quality){
         int result = 0;
         switch(file_type) {
             case supported_file_type::png:
-                result = stbi_write_png(std::string(filename).c_str(), img.width(), img.height(), 1,img.data() , 0);
+                result = stbi_write_png(std::string(filename).c_str(), img.width(), img.height(), 1,img.data() , img.stride());
                 if(result==0){
                     throw std::runtime_error("Sorry, an error has occured while trying to output the image to a PNG file..");
                 }
