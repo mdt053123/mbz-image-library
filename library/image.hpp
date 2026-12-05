@@ -7,6 +7,7 @@ namespace mbz {
     template <typename PixelType>
     class image {
     public:
+        using pixel_type = PixelType;
         /** Default constructor with no pixels and 0 width and height. */
         image() = default;
 
