@@ -5,6 +5,8 @@ namespace mbz {
     template <typename PixelType>
     class image_view {
     public:
+        using pixel_type = PixelType;
+        
         image_view() = default;
 
         image_view(int width, int height, int stride, const PixelType* data) {
