@@ -12,6 +12,6 @@ namespace mbz {
     struct gray_pixel {
         T val;
         static constexpr int channel_count = 1;
-        using channel_type = T
+        using channel_type = T;
     };
 }
