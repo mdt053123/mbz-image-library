@@ -1,15 +1,17 @@
 #pragma once
-#include <cstdint>
 
-using namespace std;
+namespace mbz {
+    template <typename T>
+    struct rgb_pixel {
+        T r, g, b;
+        static constexpr int channel_count = 3;
+        using channel_type = T;
+    };
 
-struct rgb_pixel {
-    uint8_t r;
-    uint8_t g;
-    uint8_t b;
-};
-
-
-struct gray_pixel {
-    uint8_t value;
-};
+    template <typename T>
+    struct gray_pixel {
+        T val;
+        static constexpr int channel_count = 1;
+        using channel_type = T
+    };
+}
