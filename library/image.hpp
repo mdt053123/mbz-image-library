@@ -2,12 +2,14 @@
 #include <vector>
 #include <stdexcept>
 #include "image_view.hpp"
+#include "image_concepts.hpp"
 
 namespace mbz {
-    template <typename PixelType>
+    template <Pixel PixelType>
     class image {
     public:
         using pixel_type = PixelType;
+
         /** Default constructor with no pixels and 0 width and height. */
         image() = default;
 
@@ -78,6 +80,7 @@ namespace mbz {
 
     private:
         std::vector<PixelType> pixels_;
+        
         int width_ {0};
         int height_ {0};
     };

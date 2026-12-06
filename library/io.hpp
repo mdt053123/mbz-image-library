@@ -1,8 +1,8 @@
 #pragma once
-
 #include "pixel.hpp"
 #include "image.hpp"
 #include <string_view>
+#include <cstdint>
 
 namespace mbz {
     enum class supported_file_type {
