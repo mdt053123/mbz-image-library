@@ -5,14 +5,33 @@
 #include <cmath>
 #include <algorithm>
 
+
+
 namespace mbz{
+
+    /**
+     * 
+     * @brief the conversion standards and algorithms \c to_gray() currently supports.
+     * 
+     */
+
+     
     enum class conversion_standards {
-        luma_601,
-        luma_709,
-        average,
-        lightness
+        luma_601, ///< algorithm from https://en.wikipedia.org/wiki/YCbCr#ITU-R_BT.601_conversion
+        luma_709, ///< algorithm from https://en.wikipedia.org/wiki/YCbCr#ITU-R_BT.709_conversion
+        average, ///< algorithm from https://www.dream3d.io/nx_reference_manual/html/SimplnxCore/ConvertColorToGrayScaleFilter.html
+        lightness ///< algorithm from https://www.dream3d.io/nx_reference_manual/html/SimplnxCore/ConvertColorToGrayScaleFilter.html
     };
 
+    /**
+     * 
+     * @brief method that takes in an image instantiation with RGB pixels and returns a new image with Grayscale pixels, with values convverted from original RGB values.
+     * @param img image class instantiation with pixel type \c rgb_pixel<std::uint8_t> 
+     * @param standard chosen standard from \c conversion_standards
+     * 
+     * @returns image class instantiation with pixel type \c gray_pixel<std::uint8_t> 
+     * 
+     */
 
     image<gray_pixel<std::uint8_t>> to_gray(image<rgb_pixel<std::uint8_t>> img, conversion_standards standard) {
     rgb_pixel<std::uint8_t>* pixel_ptr = img.data();
