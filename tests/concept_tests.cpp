@@ -1,3 +1,4 @@
+#pragma once
 #include "../library/image_concepts.hpp"
 #include "../library/pixel.hpp"
 #include "../library/image.hpp"
@@ -19,6 +20,8 @@ static_assert(WritableImage<image<rgb_pixel<std::uint8_t>>>);
 static_assert(WritableImage<image<gray_pixel<std::uint8_t>>>);
 static_assert(ReadableImage<const image<rgb_pixel<std::uint8_t>>>);
 static_assert(ReadableImage<const image<gray_pixel<std::uint8_t>>>);
+static_assert(StridedImage<const image<rgb_pixel<std::uint8_t>>>);
+static_assert(StridedImage<image_view<rgb_pixel<std::uint8_t>>>);
 
 static_assert(!WritableImage<image_view<rgb_pixel<std::uint8_t>>>);
 static_assert(!WritableImage<image_view<gray_pixel<std::uint8_t>>>);
