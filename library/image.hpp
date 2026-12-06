@@ -53,45 +53,57 @@ namespace mbz {
         }
 
         /**
-         * @brief returns the width of the image
+         * @brief accessor for the width of the image
+         * 
+         * @returns the stored height
          */
         int width() const noexcept {
             return width_;
         }
 
         /**
-         * @brief returns the height of the image
+         * @brief accessor for the height of the image
+         * 
+         * @returns the stored height
          */
         int height() const noexcept {
             return height_;
         }
 
         /**
-         * @brief returns the stride of the image, equivalent to width
+         * @brief accessor for the stride of the image, equivalent to width
+         * 
+         * @returns the computed stride (the stored width)
          */
         int stride() const noexcept {
             return width_;
         }
 
         /**
-         * @brief returns a (mutable) pointer to the first pixel in the image
+         * @brief accessor for a (mutable) pointer to the first pixel in the image
+         * 
+         * @returns the pointer to the first pixel
          */
         PixelType* data() noexcept {
             return pixels_.data();
         }
 
         /**
-         * @brief returns a (const, immutable) pointer to the first pixel in the image
+         * @brief accessor for a (const, immutable) pointer to the first pixel in the image
+         * 
+         * @returns the (const) pointer to the first pixel
          */
         const PixelType* data() const noexcept {
             return pixels_.data();
         }
 
         /**
-         * @brief returns a (mutable) reference to the pixel at (x, y)
+         * @brief gives a (mutable) reference to the pixel at (x, y)
          * 
          * @param x the x coordinate of the requested pixel
          * @param y the y coordinate of the requested pixel
+         * 
+         * @returns the reference, or throws if (x, y) out of bounds
          */
         PixelType& at(int x, int y) {
             if (x < 0 || y < 0 || x >= width_ || y >= height_) {
@@ -102,10 +114,12 @@ namespace mbz {
         }
 
         /**
-         * @brief returns a (const, immutable) reference to the pixel at (x, y)
+         * @brief gives a (const, immutable) reference to the pixel at (x, y)
          * 
          * @param x the x coordinate of the requested pixel
          * @param y the y coordinate of the requested pixel
+         * 
+         * @returns the const reference, or throws if (x, y) out of bounds
          */
         const PixelType& at(int x, int y) const {
             if (x < 0 || y < 0 || x >= width_ || y >= height_) {
@@ -117,7 +131,9 @@ namespace mbz {
 
 
         /**
-         * @brief returns a view to the current image
+         * @brief constructs a view of the current image
+         * 
+         * @returns an image_view object pointing to the data stored in the current image
          */
         image_view<PixelType> view() const {
             return image_view(*this);
