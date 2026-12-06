@@ -15,3 +15,14 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 add_subdirectory(src)
+
+#Tests are on by default when this is the main project,
+#off when another project pulls mbz in as a dependency.
+option(MBZ_BUILD_TESTS "Build the unit tests" ${PROJECT_IS_TOP_LEVEL})
+if(MBZ_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
+
+add_subdirectory(docs)
+
