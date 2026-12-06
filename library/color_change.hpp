@@ -1,3 +1,4 @@
+#pragma once
 #include "image.hpp"
 #include "pixel.hpp"
 #include <cstdint>

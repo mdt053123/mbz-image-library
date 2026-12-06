@@ -17,7 +17,13 @@ namespace mbz {
     } && Pixel<typename I::pixel_type>;
 
     template <typename I>
-    concept WritableImage = ReadableImage<I> && requires (I& img, int x, int y) {
+    concept StridedImage = ReadableImage<I> && requires (const I& img) {
+        { img.stride() } -> std::same_as<int>;
+        { img.data() } -> std::convertible_to<const typename I::pixel_type*>;
+    };
+
+    template <typename I>
+    concept WritableImage = StridedImage<I> && requires (I& img, int x, int y) {
         { img.at(x, y) } -> std::assignable_from<typename I::pixel_type>;
     };
 }

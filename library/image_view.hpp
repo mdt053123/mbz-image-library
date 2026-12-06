@@ -1,8 +1,9 @@
 #pragma once
 #include <stdexcept>
+#include "image_concepts.hpp"
 
 namespace mbz {
-    template <typename PixelType>
+    template <Pixel PixelType>
     class image_view {
     public:
         using pixel_type = PixelType;
@@ -45,9 +46,10 @@ namespace mbz {
         }
 
     private:
+        const PixelType* data_ {nullptr};
+        
         int width_ {0};
         int height_ {0};
         int stride_ {0};
-        const PixelType* data_ {nullptr};
     };
 }
