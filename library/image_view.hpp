@@ -53,29 +53,36 @@ namespace mbz {
         }
 
         /**
-         * @brief returns the width of the view
+         * @brief accessor for the width of the view
+         * 
+         * @returns the stored width
          */
         int width() const noexcept {
             return width_;
         }
 
         /**
-         * @brief returns the height of the view
+         * @brief accessor for the height of the view
+         * 
+         * @returns the stored height
          */
         int height() const noexcept {
             return height_;
         }
 
         /**
-         * @brief returns the stride of the view/original image
+         * @brief accessor for the stride of the view/original image
+         * 
+         * @returns the stored stride
          */
         int stride() const noexcept {
             return stride_;
         }
 
         /**
-         * @brief returns a pointer to the first pixel in the view
+         * @brief accessor for a pointer to the first pixel in the view
          * 
+         * @returns the stored pointer
          * @note this pixel is stored in the original image
          */
         const PixelType* data() const noexcept {
@@ -83,10 +90,12 @@ namespace mbz {
         }
 
         /**
-         * @brief returns a const reference to the pixel at position (x, y) in the original image
+         * @brief gives a const reference to the pixel at position (x, y) in the original image
          * 
          * @param x the x coordinate of the pixel
          * @param y the y coordinate of the pixel
+         * 
+         * @returns the const reference, or throws if out of bounds
          */
         const PixelType& at(int x, int y) const {
             if (x < 0 || y < 0 || x >= width_ || y >= height_) {
