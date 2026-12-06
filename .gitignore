@@ -1,0 +1,8 @@
+#CMake build output (from the presets' binaryDIR: build/debug, build/release)
+build/
+
+# Personal CMake presets
+CMakeUserPresets.json
+
+#VS's local cache folder
+.vs/
