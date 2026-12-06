@@ -1,6 +1,11 @@
 #pragma once
 
 namespace mbz {
+    /**
+     * @brief a pixel defined by (3) r, g, b values
+     * 
+     * @tparam T the channel type of the pixel
+     */
     template <typename T>
     struct rgb_pixel {
         T r, g, b;
@@ -8,6 +13,11 @@ namespace mbz {
         using channel_type = T;
     };
 
+    /**
+     * @brief a pixel defined by (1) grayscale value
+     * 
+     * @tparam T the channel type of the pixel
+     */
     template <typename T>
     struct gray_pixel {
         T val;
