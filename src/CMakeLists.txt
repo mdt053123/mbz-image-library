@@ -6,6 +6,12 @@ add_library(mbz_image
     )
 add_library(mbz::image ALIAS mbz_image)
 
+find_package(boost_gil CONFIG REQUIRED)
+find_package(OpenCV CONFIG REQUIRED)
+find_package(PNG REQUIRED)    # only if using GIL png I/O
+find_package(JPEG REQUIRED)   # only if using GIL jpeg I/O
+
+target_link_libraries(mbz_image PUBLIC Boost::gil ${OpenCV_LIBS} PNG::PNG JPEG::JPEG)
 
 #Current headers. Update as new headers are added to the library.
 target_sources(mbz_image PRIVATE
@@ -21,7 +27,7 @@ target_sources(mbz_image PRIVATE
 target_include_directories(mbz_image PUBLIC ${MBZ_LIBRARY_DIR})
 target_compile_features(mbz_image PUBLIC cxx_std_20)
 
-# Enable warnings; on MSVC, also silence stb's "unsafe C function" warnings
+#Enable warnings; on MSVC, also silence stb's "unsafe C function" warnings
 if(MSVC)
     target_compile_options(mbz_image PRIVATE /W4 /permissive- /utf-8)
     target_compile_definitions(mbz_image PRIVATE _CRT_SECURE_NO_WARNINGS)
