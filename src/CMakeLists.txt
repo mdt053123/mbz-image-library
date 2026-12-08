@@ -22,6 +22,8 @@ target_sources(mbz_image PRIVATE
     ${MBZ_LIBRARY_DIR}/pixel.hpp
     ${MBZ_LIBRARY_DIR}/stb_image.h
     ${MBZ_LIBRARY_DIR}/stb_image_write.h
+    ${MBZ_LIBRARY_DIR}/filter.hpp
+    ${MBZ_LIBRARY_DIR}/resize.hpp
     )
 
 target_include_directories(mbz_image PUBLIC ${MBZ_LIBRARY_DIR})
