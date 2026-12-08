@@ -3,6 +3,7 @@
 #include "image_concepts.hpp"
 
 namespace mbz {
+    template <Pixel PixelType> class image;
     /**
      * @brief a class that describes image views with direct memory access
      * 
