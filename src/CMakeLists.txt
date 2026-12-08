@@ -15,6 +15,8 @@ target_sources(mbz_image PRIVATE
     ${MBZ_LIBRARY_DIR}/pixel.hpp
     ${MBZ_LIBRARY_DIR}/stb_image.h
     ${MBZ_LIBRARY_DIR}/stb_image_write.h
+    ${MBZ_LIBRARY_DIR}/filter.hpp
+    ${MBZ_LIBRARY_DIR}/resize.hpp
     ${MBZ_LIBRARY_DIR}/color_change.hpp
     ${MBZ_LIBRARY_DIR}/image_concepts.hpp
     )
