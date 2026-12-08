@@ -15,6 +15,7 @@ FetchContent_MakeAvailable(googletest)
 
 add_executable(mbz_tests
     image_test.cpp
+    concept_tests.cpp
 )
 target_link_libraries(mbz_tests PRIVATE mbz::image GTest::gtest_main)
 
