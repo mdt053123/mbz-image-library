@@ -1,5 +1,7 @@
 #pragma once
 
+#include <utility>
+#include <type_traits>
 #include "image.hpp"
 #include "image_view.hpp"
 #include "pixel.hpp"
@@ -46,10 +48,23 @@ namespace mbz {
 
     private:
         ImageType img_;
-        int width_ {0};
-        int height_ {0};
         int x_ {0};
         int y_ {0};
+        int width_ {0};
+        int height_ {0};
+    };
+
+
+    struct crop_adaptor {
+        int x;
+        int y;
+        int width;
+        int height;
+
+        template <typename ImageType> requires ReadableImage<std::remove_cvref_t<ImageType>>
+        auto operator()(ImageType&& img) const {
+            return lazy_crop(std::forward<ImageType>(img), x, y, width, height);
+        }
     };
 
     template <ReadableImage ImageType> requires std::same_as<typename ImageType::pixel_type, rgb_pixel<std::uint8_t>>
@@ -115,4 +130,27 @@ namespace mbz {
         int height_ {0};
         conversion_standards standard_ {conversion_standards::luma_601};
     };
+
+    struct to_gray_adaptor {
+        conversion_standards standard;
+
+        template <typename ImageType> requires ReadableImage<std::remove_cvref_t<ImageType>> &&
+        std::same_as<typename std::remove_cvref_t<ImageType>::pixel_type, rgb_pixel<std::uint8_t>>
+        auto operator()(ImageType&& img) const {
+            return lazy_to_gray(std::forward<ImageType>(img), standard);
+        }
+    };
+
+    template <typename ImageType, typename Adaptor> requires ReadableImage<std::remove_cvref_t<ImageType>>
+    auto operator|(ImageType&& img, Adaptor a) {
+        return a(std::forward<ImageType>(img));
+    }
+
+    inline crop_adaptor crop(int x, int y, int width, int height) {
+        return crop_adaptor {x, y, width, height};
+    }
+
+    inline to_gray_adaptor to_gray(conversion_standards standard) {
+        return to_gray_adaptor {standard};
+    }
 }
