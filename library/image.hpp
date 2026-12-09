@@ -60,6 +60,18 @@ namespace mbz {
             height_ = iv.height();
         }
 
+        template <ReadableImage ImageType> requires std::same_as<typename ImageType::pixel_type, PixelType>
+        explicit image(const ImageType& img) {
+            for (int y = 0; y < img.height(); y++) {
+                for (int x = 0; x < img.width(); x++) {
+                    pixels_.push_back(img.at(x, y));
+                }
+            }
+
+            width_ = img.width();
+            height_ = img.height();
+        }
+
         /**
          * @brief accessor for the width of the image
          * 
