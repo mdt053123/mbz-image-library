@@ -5,6 +5,14 @@
 #include "image_concepts.hpp"
 
 namespace mbz {
+    /**
+     * @brief a class that describes images built with std::vector
+     * 
+     * @details contains std::vector<PixelType> of pixels, dimensions width, height,
+     * and several accessor, mutator functions.
+     * 
+     * @tparam PixelType the type of pixel stored
+     */
     template <Pixel PixelType>
     class image {
     public:
@@ -55,7 +63,7 @@ namespace mbz {
         /**
          * @brief accessor for the width of the image
          * 
-         * @returns the stored height
+         * @returns the stored width
          */
         int width() const noexcept {
             return width_;
