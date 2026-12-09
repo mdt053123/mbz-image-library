@@ -30,7 +30,9 @@ namespace mbz{
     /**
      * 
      * @brief method that takes in an image with RGB pixels and returns a new image with Grayscale pixels, with values converted from original RGB values.
-     * @param img image class instantiation with pixel type \c rgb_pixel<std::uint8_t> 
+     * 
+     * @tparam ImageType a \c ReadableImage with pixel type \c rgb_pixel<std::uint8_t>
+     * @param img the source image or view
      * @param standard chosen standard from \c conversion_standards
      * 
      * @returns image class instantiation with pixel type \c gray_pixel<std::uint8_t> 
