@@ -6,13 +6,6 @@ add_library(mbz_image
     )
 add_library(mbz::image ALIAS mbz_image)
 
-find_package(boost_gil CONFIG REQUIRED)
-find_package(OpenCV CONFIG REQUIRED)
-find_package(PNG REQUIRED)    # only if using GIL png I/O
-find_package(JPEG REQUIRED)   # only if using GIL jpeg I/O
-
-target_link_libraries(mbz_image PUBLIC Boost::gil ${OpenCV_LIBS} PNG::PNG JPEG::JPEG)
-
 #Current headers. Update as new headers are added to the library.
 target_sources(mbz_image PRIVATE
     ${MBZ_LIBRARY_DIR}/crop.hpp
@@ -22,6 +15,10 @@ target_sources(mbz_image PRIVATE
     ${MBZ_LIBRARY_DIR}/pixel.hpp
     ${MBZ_LIBRARY_DIR}/stb_image.h
     ${MBZ_LIBRARY_DIR}/stb_image_write.h
+    ${MBZ_LIBRARY_DIR}/filter.hpp
+    ${MBZ_LIBRARY_DIR}/resize.hpp
+    ${MBZ_LIBRARY_DIR}/color_change.hpp
+    ${MBZ_LIBRARY_DIR}/image_concepts.hpp
     )
 
 target_include_directories(mbz_image PUBLIC ${MBZ_LIBRARY_DIR})

@@ -1,4 +1,3 @@
-#pragma once
 #include "../library/image_concepts.hpp"
 #include "../library/pixel.hpp"
 #include "../library/image.hpp"
