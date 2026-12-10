@@ -16,8 +16,13 @@ FetchContent_MakeAvailable(googletest)
 add_executable(mbz_tests
     image_test.cpp
     concept_tests.cpp
+<<<<<<< HEAD
     image_io_test.cpp
     to_gray_test.cpp
+=======
+    resize_test.cpp
+    convolve_test.cpp
+>>>>>>> abad9d1 (Add resize_test.cpp and convolve_test.cpp to CMakeLists.txt on main branch)
 )
 target_link_libraries(mbz_tests PRIVATE mbz::image GTest::gtest_main)
 
