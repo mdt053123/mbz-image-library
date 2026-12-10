@@ -13,7 +13,7 @@
 
 using gray8 = mbz::gray_pixel<std::uint8_t>;
 using grayf = mbz::gray_pixel<float>;
-using rgb8 = mbz::rgb_pixel<std::uint8_t>
+using rgb8 = mbz::rgb_pixel<std::uint8_t>;
 
 /* 3x3 float image, 
 value at (x, y) = y * 3 + x -> 0..8
@@ -42,14 +42,14 @@ static mbz::image<rgb8> rgb_ramp(int width, int height)
 
 }
 
-static mbz::kernel_@d identity_3x3()
+static mbz::kernel_2d identity_3x3()
 {
     return mbz::kernel_2d(3, 3, {0, 0, 0,
                                  0, 1, 0,
                                  0, 0, 0});
 }
 
-static mbz::kernel_@d box_3x3()
+static mbz::kernel_2d box_3x3()
 {
     return mbz::kernel_2d(3, 3, std::vector<float>(9, 1.0f / 9.0f));
 }
@@ -63,7 +63,7 @@ TEST(Convolve, IdentityKernelPreservesGrayImage)
     ASSERT_EQ(out.height(), src.height());
     for (int y = 0; y < src.height(); y++)
         for (int x =0; x < src.width(); x++)
-            EXPECT_FLOAT_EQ(out.at(x, y).val, src.at(x, y).val << "at (" << x << "," << y << ")";
+            EXPECT_FLOAT_EQ(out.at(x, y).val, src.at(x, y).val) << "at (" << x << "," << y << ")";
 }
 
 TEST(Convolve, IdentityKernelPreservesRgbImage)
@@ -93,7 +93,7 @@ Box blur with clamp border, more tests can be added later.
 
 TEST(Convolve, BoxBlurBottomRightCornerUsesClampedEdges)
 {
-    const auto out = mbz::convolce(grid_3x3(), box_3x3());
+    const auto out = mbz::convolve(grid_3x3(), box_3x3());
     EXPECT_NEAR(out.at(2, 2).val, 60.0f / 9.0f, 1e-5f);
 }
 
