@@ -37,6 +37,9 @@ namespace mbz {
             if (pixel_data.size() != static_cast<std::size_t>(width) * static_cast<std::size_t>(height)) {
                 throw std::invalid_argument("pixel count does not match image dimensions");
             }
+
+            pixels_.reserve(width * height);
+
             width_ = width;
             height_ = height;
             pixels_ = std::move(pixel_data);
@@ -50,6 +53,7 @@ namespace mbz {
          * @note explicit to prevent implicit constructions
          */
         explicit image(image_view<PixelType> iv) {
+            pixels_.reserve(iv.width() * iv.height());
             for (int y = 0; y < iv.height(); y++) {
                 for (int x = 0; x < iv.width(); x++) {
                     pixels_.push_back(*(iv.data() + x + y * iv.stride()));
@@ -60,8 +64,16 @@ namespace mbz {
             height_ = iv.height();
         }
 
+        /**
+         * @brief a constructor to form an image from a ReadableImage
+         * 
+         * @tparam ImageType the image type (must be ReadableImage)
+         * 
+         * @param img the image object
+         */
         template <ReadableImage ImageType> requires std::same_as<typename ImageType::pixel_type, PixelType>
         explicit image(const ImageType& img) {
+            pixels_.reserve(iv.width() * iv.height());
             for (int y = 0; y < img.height(); y++) {
                 for (int x = 0; x < img.width(); x++) {
                     pixels_.push_back(img.at(x, y));
