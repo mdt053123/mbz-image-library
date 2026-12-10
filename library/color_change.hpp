@@ -78,7 +78,7 @@ namespace mbz{
 
                 gray_pixel<std::uint8_t> temp{gray_scaled_value};
                 converted.push_back(temp);
-                }
+            }
         }
         
         return image<gray_pixel<std::uint8_t>>(w,h,converted);
