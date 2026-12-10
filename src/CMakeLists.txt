@@ -19,6 +19,8 @@ target_sources(mbz_image PRIVATE
     ${MBZ_LIBRARY_DIR}/resize.hpp
     ${MBZ_LIBRARY_DIR}/color_change.hpp
     ${MBZ_LIBRARY_DIR}/image_concepts.hpp
+    ${MBZ_LIBRARY_DIR}/artbench.hpp
+    ${MBZ_LIBRARY_DIR}/classifier.hpp
     )
 
 target_include_directories(mbz_image PUBLIC ${MBZ_LIBRARY_DIR})
