@@ -6,6 +6,9 @@
 #include "image_view.hpp"
 #include "pixel.hpp"
 #include "color_change.hpp"
+#include "convolve.hpp"
+#include "resize.hpp"
+#include "filter.hpp"
 
 namespace mbz {
 
@@ -141,9 +144,136 @@ namespace mbz {
         }
     };
 
+    template <ReadableImage ImageType>
+    class lazy_resize {
+    public:
+        using pixel_type = typename ImageType::pixel_type;
+
+        lazy_resize() = default;
+
+        lazy_resize(ImageType img, int width, int height) {
+            img_ = std::move(img);
+
+            if (width <= 0 || height <= 0) {
+                throw std::invalid_argument("invalid image dimensions");
+            }
+
+            if (img_.width() == 0) {
+                throw std::invalid_argument("cannot resize an empty image");
+            }
+
+            width_ = width;
+            height_ = height;
+
+            const double scale_x = static_cast<double>(img_.width()) / width_;
+            const double scale_y = static_cast<double>(img_.height()) / height_;
+
+            //Compute each column's and each row's sample 
+            cols_.resize(static_cast<std::size_t>(width_));
+            rows_.resize(static_cast<std::size_t>(height_));
+
+            for (int x = 0; x < width_; x++) {
+                cols_[x] = make_axis_sample((x + 0.5) * scale_x - 0.5, img_.width(), bilinear_border::clamp);
+            }
+
+            for (int y = 0; y < height_; y++) {
+                rows_[y] = make_axis_sample((y + 0.5) * scale_y - 0.5, img_.height(), bilinear_border::clamp);
+            }
+        }
+
+        int width() const noexcept {
+            return width_;
+        }
+
+        int height() const noexcept {
+            return height_;
+        }
+
+        pixel_type at(int x, int y) const {
+            if (x < 0 || y < 0 || x >= width_ || y >= height_) {
+                throw std::out_of_range("position is out of bounds");
+            }
+
+            static_assert(is_flat_pixel<pixel_type>);
+            
+            auto sx = cols_[x];
+            auto sy = rows_[y];
+
+            auto tl = img_.at(sx.low, sy.low);
+            auto tr = img_.at(sx.high, sy.low);
+            auto bl = img_.at(sx.low, sy.high);
+            auto br = img_.at(sx.high, sy.high);
+
+            pixel_type output {};
+
+            using channel_type = typename pixel_type::channel_type;
+
+            channel_type* dst = reinterpret_cast<channel_type*>(&output);
+
+            const channel_type* tlc = reinterpret_cast<channel_type*>(&tl);
+            const channel_type* trc = reinterpret_cast<channel_type*>(&tr);
+            const channel_type* blc = reinterpret_cast<channel_type*>(&bl);
+            const channel_type* brc = reinterpret_cast<channel_type*>(&br);
+
+            auto a = sx.t;
+            auto b = sy.t;
+
+            for (int c = 0; c < pixel_type::channel_count; c++)
+            {
+                const float top_left = static_cast<float>(tlc[c]);
+                const float top_right = static_cast<float>(trc[c]);
+                const float bottom_left = static_cast<float>(blc[c]);
+                const float bottom_right = static_cast<float>(brc[c]);
+
+                const float top = a * top_right + (-top_left * a + top_left);
+                const float bottom = a * bottom_right + (-bottom_left * a + bottom_left);
+                dst[c] = from_float<channel_type>(b * bottom + (-top * b + top));
+            }
+
+            return output;
+        }
+
+    private:
+        ImageType img_;
+        int width_ {0};
+        int height_ {0};
+        std::vector<axis_sample> rows_;
+        std::vector<axis_sample> cols_;
+    };
+
+    struct resize_adaptor {
+        int width;
+        int height;
+
+        template <typename ImageType> requires ReadableImage<std::remove_cvref_t<ImageType>>
+        auto operator()(ImageType&& img) const {
+            return lazy_resize(std::forward<ImageType>(img), width, height);
+        }
+    };
+
+    template <ReadableImage ImageType>
+    class lazy_convolve {
+    public:
+    private:
+    };
+
+    struct convolve_adaptor {
+        kernel_2d kernel;
+
+        template <typename ImageType> requires ReadableImage<std::remove_cvref_t<ImageType>>
+        auto operator()(ImageType&& img) const {
+            return lazy_convolve(std::forward<ImageType>(img), kernel);
+        }
+    };
+
+
     template <typename ImageType, typename Adaptor> requires ReadableImage<std::remove_cvref_t<ImageType>>
     auto operator|(ImageType&& img, Adaptor a) {
-        return a(std::forward<ImageType>(img));
+        if constexpr (std::is_lvalue_reference_v<ImageType> && WritableImage<std::remove_cvref_t<ImageType>>) {
+            return a(img.view());
+        } else {
+            return a(std::forward<ImageType>(img));
+        }
     }
 
     inline crop_adaptor crop(int x, int y, int width, int height) {
@@ -152,5 +282,13 @@ namespace mbz {
 
     inline to_gray_adaptor to_gray(conversion_standards standard) {
         return to_gray_adaptor {standard};
+    }
+
+    inline resize_adaptor resize(int width, int height) {
+        return resize_adaptor {width, height};
+    }
+
+    inline convolve_adaptor convolve(const kernel_2d& kernel) {
+        return convolve_adaptor {kernel};
     }
 }
