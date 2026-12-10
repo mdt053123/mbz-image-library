@@ -11,9 +11,21 @@
 
 namespace mbz
 {
+    /**
+    @brief a 2D filter kernel of float weights stored in row-major order.
+    @details weight (x,y) is stored at index y * width + x. The kernel's centre is at (width / 2, height / 2).
+    Weights are used as given and are not normalized. For a blur that keeps overall brightness, make the weights sum to 1.
+    */
     class kernel_2d
     {
     public:
+        /**
+        @brief makes a kernel from its dimensions and weights.
+        @param width number of kernel columns, its value must be a positive integer.
+        @param height number of kernel rows, its value must be a positive integer.
+        @param weights width * height weights in row-major order.
+        @throws std::invalid_argument if width or height is not a positive integer, or if weights.size() != width * height.
+        */
         kernel_2d(int width, int height, std::vector<float> weights)
         {
             if (width <= 0 || height <= 0)
@@ -29,27 +41,51 @@ namespace mbz
             weights_ = std::move(weights);
         }
 
+        /** @brief number of kernel columns (horizontal size).  */
         int width() const noexcept { return width_; };
+
+        /** @brief number of kernel rows (vertical size). */
         int height() const noexcept { return height_;}
+        
+        /** 
+        @brief raw pointer to the row-major weights.
+        @returns pointer to width() * height() floats; valid as long as the kernel object exists.
+        */
         const float* data() const noexcept { return weights_.data(); }
 
+        /**
+        @brief bounds-checked weight lookup.
+        @param x horizontal index (kernel column), in [0, width() - 1].
+        @param y vertical index (kernel row), in [0, height() - 1].
+        @throws std::out_of_range if (x,y) is outside the kernel.
+        @returns the weight at (x, y).
+        */
         float at(int x, int y) const
         {
             if (x < 0 || y < 0 || x >= width_ || y >= height_)
             {
-                throw std::out_of_range("kernel postion is out of bounds");
+                throw std::out_of_range("kernel position is out of bounds");
             }
             return weights_[static_cast<std::size_t>(y) * static_cast<std::size_t>(width_) + static_cast<std::size_t>(x)];
         }
 
 
     private:
-        std::vector<float> weights_;
-        int width_ {0};
-        int height_ {0};
+        std::vector<float> weights_; ///< weights in row-major order, width_ * height_ entries.
+        int width_ {0};              ///< number of kernel columns.
+        int height_ {0};             ///< number of kernel rows.
     };
 
 
+    /**
+    @brief applies a 2D kernel to an image, using a clamp border (edge pixels are repeated).
+    @details each output pixel is the weighted sum of the source pixels under the kernel, done separately for each channel.
+    Because the kernel is applied without flipping, this is strictly cross-correlation. For symmetric kernels (e.g. box, Gaussian) the result is the same.
+    @tparam ImageType any type that satisfies StridedImage. Its channel type must be floating point or an integer of at most 16 bits.
+    @param img the source image.
+    @param kernel the filter kernel (weights to apply).
+    @returns a new image with the same width, height and pixel type as img. An empty img returns an empty result.
+    */
     template <StridedImage ImageType>
     image<typename ImageType::pixel_type> convolve(const ImageType& img, const kernel_2d& kernel)
     {
@@ -69,15 +105,14 @@ namespace mbz
         const std::size_t padded_row = static_cast<std::size_t>(width + 2 * radius_x) * channel_count;
         const std::size_t out_row = static_cast<std::size_t>(width) * channel_count;
 
-        /*Possible variable optimization later*/
-        /*padded column reads source column*/
+        ///< padded column reads source column
         std::vector<int> x_source(static_cast<std::size_t>(width + 2 * radius_x));
         for (std::size_t padded_x = 0; padded_x < x_source.size(); ++padded_x)
         {
             x_source[padded_x] = std::clamp(static_cast<int>(padded_x) - radius_x, 0, width - 1);
         }
 
-        /*Ring buffer*/
+        ///< Ring buffer
         std::vector<float> ring(static_cast<std::size_t>(k_height) * padded_row);
         auto slot = [&](int padded_y) { return ring.data() + static_cast<std::size_t>(padded_y % k_height) * padded_row; };
 
