@@ -1,5 +1,5 @@
-/*to_gray() tests, using file.png.
-The pixel at (150, 100) is on the red part of the mushroom: (231, 75, 60).
+/*to_gray() tests, using test.jpg.
+The pixel at (1500, 40) is blue sky: (108, 187, 244).
 */
 
 #include <gtest/gtest.h>
@@ -17,32 +17,32 @@ using gray = mbz::gray_pixel<std::uint8_t>;
 
 static const auto png = mbz::supported_file_type::png;
 
-static const std::string input = (std::filesystem::path(__FILE__).parent_path() / "file.png").string();
+static const std::string input = (std::filesystem::path(__FILE__).parent_path() / "test.jpg").string();
 
 TEST(ToGray, Luma601)
 {
     mbz::image<gray> img = mbz::to_gray(mbz::load_rgb_image(input), mbz::conversion_standards::luma_601);
     mbz::write_gray_image(img.view(), "to_gray_luma_601.png", png);
-    EXPECT_EQ(img.at(150, 100).val, 120);
+    EXPECT_EQ(img.at(1500, 40).val, 170);
 }
 
 TEST(ToGray, Luma709)
 {
     mbz::image<gray> img = mbz::to_gray(mbz::load_rgb_image(input), mbz::conversion_standards::luma_709);
     mbz::write_gray_image(img.view(), "to_gray_luma_709.png", png);
-    EXPECT_EQ(img.at(150, 100).val, 107);
+    EXPECT_EQ(img.at(1500, 40).val, 174);
 }
 
 TEST(ToGray, Average)
 {
     mbz::image<gray> img = mbz::to_gray(mbz::load_rgb_image(input), mbz::conversion_standards::average);
     mbz::write_gray_image(img.view(), "to_gray_average.png", png);
-    EXPECT_EQ(img.at(150, 100).val, 122);
+    EXPECT_EQ(img.at(1500, 40).val, 180);
 }
 
 TEST(ToGray, Lightness)
 {
     mbz::image<gray> img = mbz::to_gray(mbz::load_rgb_image(input), mbz::conversion_standards::lightness);
     mbz::write_gray_image(img.view(), "to_gray_lightness.png", png);
-    EXPECT_EQ(img.at(150, 100).val, 145);
+    EXPECT_EQ(img.at(1500, 40).val, 176);
 }
