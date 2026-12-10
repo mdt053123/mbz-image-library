@@ -1,6 +1,7 @@
-/* Reference:https://stackoverflow.com/a/27363838
-*/
-
+/*
+*Some implementation of the functions are adapted from https://stackoverflow.com/a/27363838 (CC BY-SA 3.0). 
+*Any direct implementation is noted when applicable.
+*/ 
 #pragma once
 #include <algorithm>
 #include <cmath>
@@ -14,18 +15,41 @@
 #include "image_view.hpp"
 
 namespace mbz {
+
+    /** 
+    @brief border policy for bilinear sampling outside the image.
+    
+    @details clamp is used by resize and it repeats the edge pixel.
+    
+    @details zero treats outside pixels as 0.
+    
+    */
     enum class bilinear_border
     {
         clamp,
         zero
     };
 
+
+    /**
+    @brief a bilinear sample for one axis with two neighbor indices and the fractional weight denoted by t. 
+    @details holds the two neighboring pixel indices on either side of a sample position and how far the position is between them. 
+    Created by make_axis_sample.
+    */
     struct axis_sample {
-        int low; 
-        int high;
-        float t; /* fraction between low and high (0 to 1), t (time) interpolation fraction*/
+        int low; ///< index of the neighbor at or before the sample position; -1 if outside the image (zero border).
+        int high; ///< index of the neighbor after the sample position; equals low at an edge (clamp), -1 if outside the image (zero border).
+        float t; ///< interpolation weight in [0 to 1): 0 = all low, near 1 = mostly high.
     };
 
+
+    /**
+    @brief make_axis_sample limits coord to [-1, size] and the border changes what it returns.
+    @param coord the position along the axis, in source pixel coordinates.
+    @param size the number of pixels along the axis 
+    @param border how indices outside [0, size-1] are handled
+    @returns the two neighbor indices and the interpolation weight t
+    */
     inline axis_sample make_axis_sample(double coord, int size, bilinear_border border)
     {
         if (!(coord > -1.0)) coord = -1.0;
@@ -51,13 +75,30 @@ namespace mbz {
         return {low, high, t};
     }
 
+    /**
+    @brief reads one channel value of one pixel from a row as float; returns 0 if the pixel is outside the image (zero border).
+    @tparam T channel type
+    @tparam C number of channels per pixel
+    @param row pointer to the row's channel data, if the row is outside the image nullptr 
+    @param x pixel column, -1 if outside the image
+    @param c channel index
+    @returns the channel val as float, if row is nullptr or x is negative returns 0.
+    */
     template <typename T, int C>
     float channel_or_zero(const T* row, int x, int c)
     {
         return (row != nullptr && x >= 0) ? static_cast<float>(row[static_cast<std::ptrdiff_t>(x) * C + c]) : 0.0f;
     }
 
-    /* Aplly every channel the 4 neighbour blend */
+    
+    /** 
+    @brief blends the 4 neighbors for every channel.
+    @tparam P pixel type
+    @param src the source image view
+    @param sx sample x (horizontal, column neighbors and weight)
+    @param sy sample y (vertical, row neighbors and weight)
+    @param out result destination. It must hold P::channel_count values.
+    @note interpolation arithmetic from https://stackoverflow.com/a/27363838. */
     template <Pixel P>
     void blend_bilinear(image_view<P> src, axis_sample sx, axis_sample sy, typename P::channel_type* out)
     {
@@ -83,13 +124,25 @@ namespace mbz {
         }
     }
 
+    /**
+    @brief sample of an image using bilinear interpolation at a real-valued position.
+    @details pixel (i, j) sits at integer coordinates (i, j)
+    @tparam ImageType a type that satisfies StridedImage
+    @param img the source image
+    @param x horizontal sample position (pixel i is at x = i)
+    @param y vertical sample position (pixel j is at y =j)
+    @param border how neighbors outside the image are handled, (default: clamp).
+    @throws std::invalid_argument if img is empty.
+    @returns the interpolated pixel at (x, y).
+    
+    */
     template <StridedImage ImageType>
     typename ImageType::pixel_type sample_bilinear(const ImageType& img, float x, float y,
                                                    bilinear_border border = bilinear_border::clamp)
     {
         using P = typename ImageType::pixel_type;
 
-        if (img.width() == 0) //should I add height
+        if (img.width() == 0) 
         {
             throw std::invalid_argument("cannot have an empty image"); 
         }
@@ -103,6 +156,21 @@ namespace mbz {
         return out;
     }
 
+    /**
+    @brief remap_bilinear builds a new image based on the chosen point of the source image.
+    @details defaults to a zero border.
+    @tparam ImageType a type that satisfies StridedImage
+    @param img the source image
+    @param width output image width
+    @param height output image height
+    @param xs source x-coordinate for each output pixel. Row-major; must have width * height entries.
+    @param ys source y-coordinate for each output pixel. Row-major; must have width * height entries.
+    @param border how neighbors outside the image are handled (default: zero).
+    @throws std::invalid_argument when width or height is 0 or a negative int, xs/ys don't have width * height entries or the img is empty.
+    @returns a new width x height image.
+
+    @note adapted from bilinear_interpolation_function_CPU in  https://stackoverflow.com/a/27363838 (CC BY-SA 3.0). Added clamp border and negative-index handling.
+    */
     template <StridedImage ImageType>
     image<typename ImageType::pixel_type> remap_bilinear(const ImageType& img, int width, int height,
                                                         std::span<const float> xs, std::span<const float> ys,
@@ -144,6 +212,18 @@ namespace mbz {
         return image<P>(width, height, std::move(pixels));
     }
     
+
+    /**
+    @brief bilinear resize that uses 4-neighbor blend. 
+    @details pixel centres (i + 0.5) similar to OpenCV's INTER_LINEAR, making it a good comparison candidate. 
+    Additionally, each column's and each row's sample is computed once. 
+    @tparam ImageType a type that satisfies StridedImage
+    @param img the source image
+    @param width output image width
+    @param height output image height
+    @throws std::invalid_argument when width or height is 0/negative int, or img is empty.
+    @returns a new width x height img.
+    */
     template <StridedImage ImageType>
         image<typename ImageType::pixel_type> resize(const ImageType& img, int width, int height)
         {
@@ -167,7 +247,6 @@ namespace mbz {
             const double scale_x = static_cast<double>(src.width()) / width;
             const double scale_y = static_cast<double>(src.height()) / height;
 
-            //Compute each column's and each row's sample 
             std::vector<axis_sample> cols(static_cast<std::size_t>(width));
             std::vector<axis_sample> rows(static_cast<std::size_t>(height));
             for (int x = 0; x < width; x++)
