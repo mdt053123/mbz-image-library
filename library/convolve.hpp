@@ -1,4 +1,6 @@
-/* Microsoft Copilot search summary was used as a reference while developing this algorithm.*/
+/* Microsoft Copilot search summary was used as a reference while developing this algorithm.
+Additional references used: https://www.lenovo.com/us/en/glossary/convolution/?orgRef=https%253A%252F%252Fwww.bing.com%252F
+*/
 
 #pragma once
 #include <algorithm>
