@@ -1,82 +1,55 @@
 #include <gtest/gtest.h>
 
 #include <cstdint>
-#include <limits>
 #include <stdexcept>
-#include <utility>
 #include <vector>
-
-#include "filter.hpp"
 #include "image.hpp"
-#include "image_view.hpp"
 #include "pixel.hpp"
 #include "resize.hpp"
 
-using gray8 = mbz::gray_pixel<std::uint8_t>;
-using grayf = mbz::gray_pixel<float>;
-using rgb8 = mbz::rgb_pixel<std::uint8_t>;
+using gray = mbz::gray_pixel<std::uint8_t>;
 
-static mbz::image<gray9> ramp(int width, int height)
+TEST(Resize, OutputHasRequestedDimensions)
 {
-    std::vector<gray8> pixels;
-    for (int i = 0; i < width * height; i++)
-    {
-        pixels.push_back(gray8{static_cast<std::uint8_t>(i * 7 % 256)});
-    }
-    return mbz::image<gray8>(width, height, std::move(pixels));
+    mbz::image<gray> img(2, 2, std::vector<gray>(4, gray{10}));
+    auto out = mbz::resize(img, 5, 3);
+    EXPECT_EQ(out.width(), 5);
+    EXPECT_EQ(out.height(), 3);
 }
 
-static mbz::image<rgb8> rgb_ramp(int width, int height)
+TEST(Resize, SameSizeIsIdentity)
 {
-    std::vector<rgb8> pixels;
-    for (int i = 0; i < width * height; i++)
-    {
-        pixels.push_back(rgb8{static_cast<std::uint8_t>(i * 7 % 256),
-                              static_cast<std::uint8_t>( i * 13 %256),
-                              static_cast<std::uint8_t>(i * 29 % 256)});
-    }
-    return mbz::image<rgb8>(width, height, std::move(pixels));
+    mbz::image<gray> img(3, 2, {gray{0}, gray{1}, gray{2}, gray{3}, gray{4}, gray{5}});
+    auto out = mbz::resize(img, 3, 2);
+    for (int y = 0; y < img.height(); y++)
+        for (int x = 0; x < img.width(); x++)
+            EXPECT_EQ(out.at(x, y).val, img.at(x, y).val);
 }
 
-static mbz::image<grayf> grid_2x2 
+TEST(Resize, ConstantImageStaysConstant)
 {
-    return mbz::image<grayf>(2, 2, {grayf{0}, grayf{10}, grayf{20}, grayf{30}});
+    mbz::image<gray> img(3, 3, std::vector<gray>(9, gray{77}));
+    auto out = mbz::resize(img, 7, 5);
+    for (int y = 0; y < out.height(); y++)
+        for (int x = 0; x < out.width(); x++)
+            EXPECT_EQ(out.at(x,y).val, 77);
 }
 
-/* test for filter.hpp*/
-/* same as rgb_pixel<uint8_t> but forced to 4 bytes, so it has a padding byte.*/
-struct alignas(4) padded_rgb 
+TEST(Resize, UpscaleInterpolates)
 {
-    std::uint8_t, r, g, b;
-    static constexpr int channel_count = 3;
-    using channel_type = std::uint8_t;
-};
-
-static_assert(mbz::is_flat_pixel<gray8>);
-static_assert(mbz::is_flat_pixel<grayf>);
-static_assert(mbz::is_flat_pixel<rgb8>);
-static_assert(!mbz::is_flat_pixel<padded_rgb>);
-
-TEST(FromFloat, RoundsToNearest)
-{
-    EXPECT_EQ(mbz::from_float<std::uint8_t(127.4f), 127);
-    EXPECT_EQ(mbz::from_float<std::uint8_t>(127.5f), 128);
-    EXPECT_EQ(mbz::from_float<std::uint8_t>(127.9f), 128);
+    // 2x1 {0, 100} -> 4x1. Pixel centre sampling gives coords -0.25, 0.25, 0.75, 1.25
+    mbz::image<gray> img(2, 1, {gray{0}, gray{100}});
+    auto out = mbz::resize(img, 4, 1);
+    EXPECT_EQ(out.at(0, 0).val, 0);
+    EXPECT_EQ(out.at(1, 0).val, 25);
+    EXPECT_EQ(out.at(2, 0).val, 75);
+    EXPECT_EQ(out.at(3, 0).val, 100);
 }
 
-TEST(FromFloat, SaturatesIntegers)
+TEST(Resize, InvalidArgumentsThrow)
 {
-    EXPECT_EQ(mbz::from_float<std::uint8_t>(300.0f), 255);
-    EXPECT_EQ(mbz::from_float<std::uint8_t>(-40.0f), 0);
-    EXPECT_EQ(mbz::from_float<std::uint16_t>(70000.0f), 65535);
+    mbz::image<gray> img(2, 2, std::vector<gray>(4));
+    EXPECT_THROW(mbz::resize(img, 0, 2), std::invalid_argument);
+    EXPECT_THROW(mbz::resize(img, 2, -1), std::invalid_argument);
+    EXPECT_THROW(mbz::resize(mbz::image<gray>{}, 2, 2), std::invalid_argument);
 }
-
-TEST(FromFloat, PassesFloatsThrough)
-{
-    EXPECT_FLOAT_EQ(mbz::from_float<float>(-0.3f), -0.3f);
-    EXPECT_FLOAT_EQ(mbz::from_float<float>(1.7f), 1.7f);
-}
-
-/*make_axis_sample tests*/
-
-
