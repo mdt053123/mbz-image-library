@@ -1,3 +1,5 @@
+/* Microsoft Copilot search summary was used as a reference while developing this algorithm.*/
+
 #pragma once
 #include <algorithm>
 #include <cstddef>
