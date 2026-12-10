@@ -11,15 +11,39 @@
 #include "resize.hpp"
 #include "filter.hpp"
 
+/*
+General Attributions (Tutorials, Information I Read): 
+https://www.knowledgegate.ai/blog/c20-ranges-and-views-build-lazy-data-pipelines
+https://www.boost.org/doc/libs/develop/doc/html/boost_stlinterfaces/tutorial__view_adaptors.html
+
+Thanks also to TA Alex Xu for the suggestion to implement lazy, composable views
+*/
 namespace mbz {
 
+    /**
+     * @brief lazy_crop computes crops pixel by pixel, rather than the entire crop at once
+     * 
+     * @tparam ImageType the type of the image, must be ReadableImage
+     */
     template <ReadableImage ImageType>
     class lazy_crop {
     public:
         using pixel_type = typename ImageType::pixel_type;
 
+        /**
+         * @brief default constructor, constructs empty lazy_crop view
+         */
         lazy_crop() = default;
 
+        /**
+         * @brief constructs a lazy_crop view, using image contents, crop dimensions
+         * 
+         * @param img the image to be cropped
+         * @param x the starting x pos. of the crop
+         * @param y the starting y pos. of the crop
+         * @param width the width of the crop
+         * @param height the height of the crop
+         */
         lazy_crop(ImageType img, int x, int y, int width, int height) : img_(std::move(img)) {
             if (width < 0 || height < 0 || (width == 0) != (height == 0)) {
                 throw std::invalid_argument("invalid image dimensions");
@@ -33,14 +57,29 @@ namespace mbz {
             y_ = y;
         }
 
+        /**
+         * @brief retrieves width of the crop
+         * 
+         * @returns width of the crop
+         */
         int width() const noexcept {
             return width_;
         }
 
+        /**
+         * @brief retrieves height of the crop
+         * 
+         * @returns height of the crop
+         */
         int height() const noexcept {
             return height_;
         }
 
+        /**
+         * @brief computes the pixel at (x, y) in the crop
+         * 
+         * @returns the pixel at (x, y) in the crop
+         */
         pixel_type at(int x, int y) const {
             if (x < 0 || y < 0 || x >= width_ || y >= height_) {
                 throw std::out_of_range("position is out of bounds");
