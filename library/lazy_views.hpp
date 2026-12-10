@@ -1,6 +1,7 @@
 #pragma once
 
 #include <utility>
+#include <vector>
 #include <type_traits>
 #include "image.hpp"
 #include "image_view.hpp"
@@ -19,14 +20,13 @@ namespace mbz {
 
         lazy_crop() = default;
 
-        lazy_crop(ImageType img, int x, int y, int width, int height) {
+        lazy_crop(ImageType img, int x, int y, int width, int height) : img_(std::move(img)) {
             if (width < 0 || height < 0 || (width == 0) != (height == 0)) {
                 throw std::invalid_argument("invalid image dimensions");
-            } else if (x < 0 || y < 0 || width > img.width() - x || height > img.height() - y) {
+            } else if (x < 0 || y < 0 || width > img_.width() - x || height > img_.height() - y) {
                 throw std::out_of_range("position is out of bounds");
             }
 
-            img_ = std::move(img);
             width_ = width;
             height_ = height;
             x_ = x;
@@ -77,8 +77,7 @@ namespace mbz {
 
         lazy_to_gray() = default;
 
-        lazy_to_gray(ImageType img, conversion_standards standard) {
-            img_ = std::move(img);
+        lazy_to_gray(ImageType img, conversion_standards standard) : img_(std::move(img)) {
             width_ = img_.width();
             height_ = img_.height();
             standard_ = standard;
@@ -151,9 +150,7 @@ namespace mbz {
 
         lazy_resize() = default;
 
-        lazy_resize(ImageType img, int width, int height) {
-            img_ = std::move(img);
-
+        lazy_resize(ImageType img, int width, int height) : img_(std::move(img)) {
             if (width <= 0 || height <= 0) {
                 throw std::invalid_argument("invalid image dimensions");
             }
@@ -195,7 +192,7 @@ namespace mbz {
             }
 
             static_assert(is_flat_pixel<pixel_type>);
-            
+
             auto sx = cols_[x];
             auto sy = rows_[y];
 
@@ -254,7 +251,69 @@ namespace mbz {
     template <ReadableImage ImageType>
     class lazy_convolve {
     public:
+        using pixel_type = typename ImageType::pixel_type;
+
+        lazy_convolve() = default;
+
+        lazy_convolve(ImageType img, const kernel_2d& kernel) : img_(std::move(img)), kernel_(kernel) {
+            width_ = img_.width();
+            height_ = img_.height();
+        }
+
+        int width() const noexcept {
+            return width_;
+        }
+
+        int height() const noexcept {
+            return height_;
+        }
+
+        pixel_type at(int x, int y) const {
+            if (x < 0 || y < 0 || x >= width_ || y >= height_) {
+                throw std::out_of_range("position is out of bounds");
+            }
+
+            static_assert(is_flat_pixel<pixel_type>);
+
+            using channel_type = typename pixel_type::channel_type;
+            constexpr int channel_count = pixel_type::channel_count;
+
+            const int k_width = kernel_.width();
+            const int k_height = kernel_.height();
+            const int radius_x = k_width / 2;
+            const int radius_y = k_height / 2;
+
+            pixel_type output {};
+
+            float sum[channel_count] = {0.f};
+
+            for (int ky = 0; ky < k_height; ky++) {
+                for (int kx = 0; kx < k_width; kx++) {
+                    auto sx = std::clamp(x + kx - radius_x, 0, width_ - 1);
+                    auto sy = std::clamp(y + ky - radius_y, 0, height_ - 1);
+
+                    auto p = img_.at(sx, sy);
+                    const channel_type* pc = reinterpret_cast<channel_type*>(&p);
+
+                    for (int c = 0; c < channel_count; c++) {
+                        sum[c] += kernel_.at(kx, ky) * pc[c];
+                    }
+                }
+            }
+
+            channel_type* dst = reinterpret_cast<channel_type*>(&output);
+
+            for (int c = 0; c < channel_count; c++) {
+                dst[c] = from_float<channel_type>(sum[c]);
+            }
+
+            return output;
+        }
     private:
+        ImageType img_;
+        int width_ {0};
+        int height_ {0};
+        kernel_2d kernel_;
     };
 
     struct convolve_adaptor {
