@@ -11,7 +11,8 @@ int main() {
     /* Lazy, Composable Views */
     mbz::conversion_standards standard = mbz::conversion_standards::luma_601;
 
-    mbz::image<mbz::gray_pixel<std::uint8_t>> img1 { mbz::load_rgb_image("file.jpg") | mbz::crop(50, 50, 250, 250) | mbz::to_gray(standard) };
+    mbz::image<mbz::gray_pixel<std::uint8_t>> img1 { mbz::load_rgb_image("file.jpg") | mbz::crop(50, 50, 250, 250) | mbz::to_gray(standard) 
+    | mbz::resize(25, 25) };
 
     mbz::write_gray_image(img1, "file_edited_lazy.jpg", mbz::supported_file_type::jpg);
 
