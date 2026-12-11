@@ -1,6 +1,7 @@
 # mbz image library
 
 A C++20 image/image-manipulation library, supporting generic pixel types, safe through compile-time checks where possible, with composable views/lazy pipelines.
+Documentation: `https://www.batuhanyeltekin.com/mbz/index.html`
 
 ## Requirements  
 - C++20 Compiler
