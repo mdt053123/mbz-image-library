@@ -9,6 +9,7 @@ The pixel at (1500, 40) is blue sky: (108, 187, 244).
 #include <string>
 
 #include "color_change.hpp"
+#include "crop.hpp"
 #include "image.hpp"
 #include "io.hpp"
 #include "pixel.hpp"
@@ -106,4 +107,41 @@ TEST(ImageIO, ConvertToTga)
     EXPECT_EQ(img.at(1500, 40).r, 108);
     EXPECT_EQ(img.at(1500, 40).g, 187);
     EXPECT_EQ(img.at(1500, 40).b, 244);
+}
+
+
+TEST(ImageIO, CroppedViewRoundTrip)
+{
+    mbz::image<rgb> color = mbz::load_rgb_image(input);
+    mbz::image_view<rgb> color_crop = mbz::crop(color, 1200, 400, 100, 50);
+    ASSERT_NE(color_crop.stride(), color_crop.width());
+
+    mbz::write_rgb_image(color_crop, "cropped_rgb.bmp", bmp);
+    mbz::image<rgb> color_back = mbz::load_rgb_image("cropped_rgb.bmp");
+    ASSERT_EQ(color_back.width(), 100);
+    ASSERT_EQ(color_back.height(), 50);
+
+    mbz::image<gray> mono = mbz::load_gray_image(input);
+    mbz::image_view<gray> mono_crop = mbz::crop(mono, 1200, 400, 100, 50);
+    ASSERT_NE(mono_crop.stride(), mono_crop.width());
+
+    mbz::write_gray_image(mono_crop, "cropped_gray.bmp", bmp);
+    mbz::image<gray> mono_back = mbz::load_gray_image("cropped_gray.bmp");
+    ASSERT_EQ(mono_back.width(), 100);
+    ASSERT_EQ(mono_back.height(), 50);
+
+    for(int i = 0; i < 100; i++){
+        for(int j = 0; j< 50; j++){
+            ASSERT_EQ(color_crop.at(i, j).r,color_back.at(i,j).r);
+            ASSERT_EQ(color_crop.at(i, j).g,color_back.at(i,j).g);
+            ASSERT_EQ(color_crop.at(i, j).b,color_back.at(i,j).b);
+        }
+    }
+
+
+    for(int i = 0; i < 100; i++){
+        for(int j = 0; j< 50; j++){
+            ASSERT_EQ(mono_crop.at(i, j).val,mono_back.at(i,j).val);
+        }
+    }
 }
