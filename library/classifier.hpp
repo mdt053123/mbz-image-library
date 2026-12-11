@@ -17,7 +17,10 @@
 #include <vector>
 #include <stdexcept>
 
-namespace mbz{
+namespace mbz {
+
+
+    //in designing the knn prediction algorithm here, we closely followed the concepts in https://cs231n.github.io/classification/ and appropriated to our needs. 
 
     /**
      * @brief calculates squared Euclidean distance between two images by subtracting every color value in a pixel in the test image by the corresponding color value in a pixel in the train image
@@ -27,6 +30,8 @@ namespace mbz{
      * @param test_index testing image index
      * @returns distance in integer form
      */
+
+    
 
     inline int distance (dataset const& train, std::size_t train_index, dataset const& test, std::size_t test_index) {
         int total = 0;

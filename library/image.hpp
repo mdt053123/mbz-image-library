@@ -166,6 +166,8 @@ namespace mbz {
          * @brief constructs a view of the current image
          * 
          * @returns an image_view object pointing to the data stored in the current image
+         * 
+         * @note this must not outlive its image
          */
         image_view<PixelType> view() const {
             return image_view(*this);
