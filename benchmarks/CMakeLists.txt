@@ -16,7 +16,9 @@ FetchContent_MakeAvailable(googlebenchmark)
 find_package(OpenCV REQUIRED COMPONENTS core imgproc)
 find_package(boost_gil CONFIG REQUIRED)
 
-add_executable(mbz_bench bench_resize.cpp)
+add_executable(mbz_bench bench_resize.cpp   bench_convolve.cpp)
+
+
 target_link_libraries(mbz_bench PRIVATE
     mbz::image
     benchmark::benchmark_main
@@ -27,4 +29,10 @@ target_compile_definitions(mbz_bench PRIVATE
     MBZ_BENCH_IMAGE="${PROJECT_SOURCE_DIR}/tests/test.jpg")   
 if(MSVC)
     target_compile_options(mbz_bench PRIVATE /utf-8)
+endif()
+
+add_executable(mbz_classifier_bench classifier_benchmark.cpp)
+target_link_libraries(mbz_classifier_bench PRIVATE mbz::image)
+if(MSVC)
+    target_compile_options(mbz_classifier_bench PRIVATE /utf-8)
 endif()
