@@ -44,7 +44,7 @@ cmake --preset release -DMBZ_BUILD_BENCHMARKS=ON
 cmake --build --preset release
 ```
 
-The benchmark programs are in `build/release/benchmarks/`: `lazy_vs_eager`, `mbz_bench` (comparison with OpenCV and Boost.GIL), and `mbz_classifier_bench`, which needs the ArtBench-10 data in `data/` and must be run from the project root.
+The benchmark programs are in `build/release/benchmarks/`: `lazy_vs_eager`, `mbz_bench` (comparison with OpenCV and Boost.GIL), and `mbz_classifier_bench`, which needs the ArtBench-10 data in `data/` (and the 30 paintings, see below) and must be run from the project root.
 
 ## Tutorial
 
