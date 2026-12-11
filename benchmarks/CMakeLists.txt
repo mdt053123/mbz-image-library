@@ -23,7 +23,9 @@ if (NOT TARGET Boost::gil)
     target_link_libraries(Boost::gil INTERFACE Boost::headers)
 endif()
 
-add_executable(mbz_bench bench_resize.cpp   bench_convolve.cpp lazy_vs_eager)
+add_executable(mbz_bench bench_resize.cpp   bench_convolve.cpp)
+add_executable(lazy_vs_eager lazy_vs_eager.cpp)
+target_link_libraries(lazy_vs_eager PRIVATE mbz::image)
 
 
 target_link_libraries(mbz_bench PRIVATE
