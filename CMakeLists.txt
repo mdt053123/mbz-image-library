@@ -27,3 +27,9 @@ endif()
 
 add_subdirectory(docs)
 
+
+#bench 
+option(MBZ_BUILD_BENCHMARKS "Build benchmarks (needs OpenCV + Boost.GIL)" OFF)
+if(MBZ_BUILD_BENCHMARKS)
+    add_subdirectory(benchmarks)
+endif()
