@@ -17,6 +17,8 @@ namespace mbz {
      * @param height the height of the crop
      * 
      * @returns an image_view describing the cropped image
+     * 
+     * @note view constructed must not outlive the image if a named image is used
      */
     template <Pixel PixelType, template <typename> typename ImageType> requires StridedImage<ImageType<PixelType>>
     image_view<PixelType> crop(const ImageType<PixelType>& img, int x, int y, int width, int height) {
