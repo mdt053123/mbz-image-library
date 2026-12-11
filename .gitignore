@@ -9,3 +9,8 @@ CMakeUserPresets.json
 
 # local VS code config
 .vscode/
+
+results/
+data/
+demo/file.jpg
+.DS_Store

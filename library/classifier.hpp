@@ -53,7 +53,7 @@ namespace mbz {
      * @details computes distances between each train image and the test image (50k distances when using the entire ArtBench train set). it finds the \c knn closest neighbors, increments each label's vote for each determined neighbor, and returns the maximum one. in case of a tie, it iterates through all options and returns the label of the first label. 
      * @param train the \c dataset struct for the training images, as defined in \c artbench.hpp
      * @param query the \c dataset struct for the query image, as defined in \c artbench.hpp
-     * @param query_index query image index (if multiple i)
+     * @param knn the number of nearest neighbors that vote (must be between 1 and the training set size)
      * @returns predicted label
      */
 
