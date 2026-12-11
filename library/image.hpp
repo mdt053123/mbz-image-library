@@ -73,7 +73,7 @@ namespace mbz {
          */
         template <ReadableImage ImageType> requires std::same_as<typename ImageType::pixel_type, PixelType>
         explicit image(const ImageType& img) {
-            pixels_.reserve(iv.width() * iv.height());
+            pixels_.reserve(img.width() * img.height());
             for (int y = 0; y < img.height(); y++) {
                 for (int x = 0; x < img.width(); x++) {
                     pixels_.push_back(img.at(x, y));
