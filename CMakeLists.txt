@@ -16,7 +16,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 add_subdirectory(src)
 add_subdirectory(demo)
-add_subdirectory(benchmarks)
+
 
 #Tests are on by default when this is the main project,
 #off when another project pulls mbz in as a dependency.
@@ -28,3 +28,9 @@ endif()
 
 add_subdirectory(docs)
 
+
+#bench 
+option(MBZ_BUILD_BENCHMARKS "Build benchmarks (needs OpenCV + Boost.GIL)" OFF)
+if(MBZ_BUILD_BENCHMARKS)
+    add_subdirectory(benchmarks)
+endif()
