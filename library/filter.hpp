@@ -1,8 +1,8 @@
-/**
-@file filter.hpp
-@brief helper functions shared by the filtering algorithms (e.g. resize, convolve.)
-@details turns images into views, gives access to a row's raw channels, and converts float results back to the channel type.
- */
+/*
+filter.hpp:
+- helper functions shared by the filtering algorithms (e.g. resize, convolve.)
+- turns images into views, gives access to a row's raw channels, and converts float results back to the channel type.
+*/
 
 #pragma once
 #include <algorithm>

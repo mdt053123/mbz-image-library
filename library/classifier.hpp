@@ -17,7 +17,7 @@
 #include <vector>
 #include <stdexcept>
 
-namespace mbz{
+namespace mbz {
 
     /**
      * @brief calculates squared Euclidean distance between two images by subtracting every color value in a pixel in the test image by the corresponding color value in a pixel in the train image
