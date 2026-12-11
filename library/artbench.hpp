@@ -85,7 +85,7 @@ namespace mbz {
             throw std::runtime_error("Sorry, there was an error reading in the test batch.");
         }
 
-        auto batchsize = std::filesystem::file_size("data/artbench-10-binary/artbench-10-batches-bin/test_batch.bin");
+        auto batchsize = std::filesystem::file_size(filepath);
         if (batchsize%3073!=0){
             throw std::runtime_error("Soooo the test batch upload can wait... (oasis reference). Test batch does not seem to have the correct size.");
         }
