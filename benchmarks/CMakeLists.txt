@@ -16,7 +16,7 @@ FetchContent_MakeAvailable(googlebenchmark)
 find_package(OpenCV REQUIRED COMPONENTS core imgproc)
 find_package(boost_gil CONFIG REQUIRED)
 
-add_executable(mbz_bench bench_resize.cpp   bench_convolve.cpp)
+add_executable(mbz_bench bench_resize.cpp   bench_convolve.cpp lazy_vs_eager)
 
 
 target_link_libraries(mbz_bench PRIVATE
