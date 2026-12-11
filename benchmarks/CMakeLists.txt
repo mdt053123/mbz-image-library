@@ -12,9 +12,16 @@ set(BENCHMARK_ENABLE_GTEST_TESTS    OFF CACHE BOOL "" FORCE)
 set(BENCHMARK_ENABLE_INSTALL        OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googlebenchmark)
 
-#reference libraries (vcpkg)
+#reference libraries (vcpkg on Windows, Homebrew on macOS)
 find_package(OpenCV REQUIRED COMPONENTS core imgproc)
-find_package(boost_gil CONFIG REQUIRED)
+
+# Boost.GIL: 
+find_package(boost_gil CONFIG QUIET)
+if (NOT TARGET Boost::gil)
+    find_package(Boost 1.80 CONFIG REQUIRED) 
+    add_library(Boost::gil INTERFACE IMPORTED)
+    target_link_libraries(Boost::gil INTERFACE Boost::headers)
+endif()
 
 add_executable(mbz_bench bench_resize.cpp   bench_convolve.cpp lazy_vs_eager)
 
