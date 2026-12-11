@@ -423,7 +423,7 @@ namespace mbz {
         }
 
         /**
-         * @brief retreives the width of the view
+         * @brief retrieves the width of the view
          * 
          * @return the width of the view
          */
@@ -529,6 +529,8 @@ namespace mbz {
      * @param a the adaptor (RHS)
      * 
      * @return the lazy view constructed from the adaptor
+     * 
+     * @note if a named image is used, the pipeline must not outlive  it
      */
     template <typename ImageType, typename Adaptor> requires ReadableImage<std::remove_cvref_t<ImageType>>
     auto operator|(ImageType&& img, Adaptor a) {
