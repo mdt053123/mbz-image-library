@@ -20,6 +20,7 @@ add_executable(mbz_tests
     to_gray_test.cpp
     resize_test.cpp
     convolve_test.cpp
+    lazy_view_test.cpp
 )
 target_link_libraries(mbz_tests PRIVATE mbz::image GTest::gtest_main)
 
