@@ -23,6 +23,10 @@ enum class library { mbz, opencv_2d, opencv_2d_1thread, opencv_sep_1thread, gil_
 ///< kernels
 std::vector<float> gaussian_1d(int k)
 {
+    /*
+    default sigma formula from OpenCV getGaussianKernel (sigma <= 0 case)
+    source: https://docs.opencv.org/4.13.0/d4/d86/group__imgproc__filter.html 
+    */
     const double sigma = 0.3 * ((k-1) * 0.5 - 1) + 0.8;
     std::vector<float> w(static_cast<std::size_t>(k));
     double sum = 0.0;
